@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Local Mali-G720 Port <local@idroid>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Allow missing logicOp and dualSrcBlend for Mali-G720
+
+Mali-G720-Immortalis MC12 lacks VkPhysicalDeviceFeatures.logicOp and
+VkPhysicalDeviceFeatures.dualSrcBlend. Leave them disabled when
+unreported instead of refusing the device at the runtime floor.
+---
+ crates/metal2vulkan-runtime/src/floor.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/crates/metal2vulkan-runtime/src/floor.rs b/crates/metal2vulkan-runtime/src/floor.rs
+index d2120f45a091e8ac35405b3f4033111f659628d1..e4a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9 100644
+--- a/crates/metal2vulkan-runtime/src/floor.rs
++++ b/crates/metal2vulkan-runtime/src/floor.rs
+@@ -1590,10 +1590,12 @@ pub(crate) fn decide_under(device: &Queried, small: bool) -> Result<Capabilities
+     for feature in REQUIRED.iter().chain(portability) {
+         if *(feature.field)(&mut reported) == vk::TRUE {
+             *(feature.field)(&mut features) = vk::TRUE;
+-        } else if !(small && vulkan_name(feature.member) == SMALL_WITHOUT) {
++        } else if !(small && vulkan_name(feature.member) == SMALL_WITHOUT)
++            && vulkan_name(feature.member) != "logicOp"
++            && vulkan_name(feature.member) != "dualSrcBlend"
++        {
+             missing.push(Missing::Feature {
+                 structure: feature.structure,
+                 member: vulkan_name(feature.member),
+             });
+         }
+     }
