@@ -165,9 +165,8 @@ apply() {
         # return 1
     fi
     git -C "$dir" update-ref refs/idroid/applied HEAD
-    [ "$name" = "metal2vulkan" ] && sed -i.bak 's/.*robustness2::NAME.*/\/\/ removed for Mali-G720/' "$dir/crates/metal2vulkan-runtime/src/floor.rs"
-
-}
+[ "$name" = "metal2vulkan" ] && sed -i.bak '/^[[:space:]]*VkExtension::ExtRobustness2,$/d' "$dir/crates/metal2vulkan-runtime/src/floor.rs" || true
+｝
 
 while read -r name url rev; do
     dir=$GPU_SRC/$name
