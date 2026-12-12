@@ -1,19 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Local Mali-G720 Port <local@idroid>
 Date: Sat, 12 Dec 2026 00:00:00 +0000
-Subject: [PATCH] Allow missing logicOp and dualSrcBlend for Mali-G720
+Subject: [PATCH] Allow missing logicOp, dualSrcBlend and nullDescriptor for Mali-G720
 
-Mali-G720-Immortalis MC12 lacks VkPhysicalDeviceFeatures.logicOp and
-VkPhysicalDeviceFeatures.dualSrcBlend. Leave them disabled when
+Mali-G720-Immortalis MC12 lacks logicOp, dualSrcBlend, and
+VK_EXT_robustness2 / nullDescriptor. Leave them disabled when
 unreported instead of refusing the device at the runtime floor.
 ---
- crates/metal2vulkan-runtime/src/floor.rs | 5 ++++-
- 1 file changed, 4 insertions(+), 1 deletion(-)
+ crates/metal2vulkan-runtime/src/floor.rs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/crates/metal2vulkan-runtime/src/floor.rs b/crates/metal2vulkan-runtime/src/floor.rs
 --- a/crates/metal2vulkan-runtime/src/floor.rs
 +++ b/crates/metal2vulkan-runtime/src/floor.rs
-@@ -1593,7 +1593,10 @@ pub(crate) fn decide_under(device: &Queried, small: bool) -> Result<Capabilities
+@@ -1593,7 +1593,11 @@ pub(crate) fn decide_under(device: &Queried, small: bool) -> Result<Capabilities
      for feature in REQUIRED.iter().chain(portability) {
          if *(feature.field)(&mut reported) == vk::TRUE {
              *(feature.field)(&mut features) = vk::TRUE;
@@ -21,6 +21,7 @@ diff --git a/crates/metal2vulkan-runtime/src/floor.rs b/crates/metal2vulkan-runt
 +        } else if !(small && vulkan_name(feature.member) == SMALL_WITHOUT)
 +            && vulkan_name(feature.member) != "logicOp"
 +            && vulkan_name(feature.member) != "dualSrcBlend"
++            && vulkan_name(feature.member) != "nullDescriptor"
 +        {
              missing.push(Missing::Feature {
                  structure: feature.structure,
